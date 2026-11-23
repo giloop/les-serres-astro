@@ -1,0 +1,25 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { href } from '../lib/site';
+interface Props {
+	titre: string;
+	url: string;
+	texte?: string;
+	image?: ImageMetadata;
+	date?: string;
+	plus?: string | false;
+	liseret?: boolean;
+}
+const { titre, url, texte, image, date, plus = 'En savoir plus →', liseret = false } = Astro.props;
+---
+
+<article class:list={['carte', { liseret }]}>
+	{image && <Picture formats={['avif', 'webp']} src={image} alt="" widths={[320, 480, 640, 800]} quality={55} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 400px" />}
+	<div class="carte__corps">
+		{date && <time>{date}</time>}
+		<h3><a href={href(url)}>{titre}</a></h3>
+		{texte && <p>{texte}</p>}
+		{plus && <a class="plus" href={href(url)}>{plus}</a>}
+	</div>
+</article>

@@ -1,0 +1,24 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { getSite, dateArticle, href } from '../../lib/site';
+
+export async function getStaticPaths() {
+	return (await getCollection('articles')).map((a) => ({ params: { id: a.id }, props: { a } }));
+}
+const { a } = Astro.props;
+const { Content } = await render(a);
+const rubrique = (await getSite()).rubriques.find((r) => r.slug === a.data.rubrique);
+---
+
+<Layout titre={a.data.titre} description={a.data.resume}>
+	<article class="etroit section prose">
+		<p class="fil">
+			<a href={href(`/rubrique/${a.data.rubrique}/`)}>{rubrique?.nom}</a> · <time>{dateArticle(a.data.date)}</time>
+		</p>
+		<h1>{a.data.titre}</h1>
+		{a.data.image && <Picture formats={['avif', 'webp']} class="image-une" src={a.data.image} alt="" widths={[480, 720, 960, 1280]} quality={55} sizes="(max-width: 800px) 100vw, 760px" loading="eager" />}
+		<Content />
+	</article>
+</Layout>

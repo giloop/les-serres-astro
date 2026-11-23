@@ -1,0 +1,126 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { href } from '../lib/site';
+---
+
+<Layout titre="Recherche" description="Rechercher dans les pages, l'agenda et les articles du site.">
+	<section class="entete-page page-recherche">
+		<div class="etroit">
+			<p class="fil">Recherche</p>
+			<h1>Rechercher sur le site</h1>
+			<form class="formulaire" action={href('/recherche/')} method="get" role="search">
+				<label class="visuellement-cache" for="recherche-q">Mots recherchés</label>
+				<input id="recherche-q" type="search" name="q" placeholder="Atelier, maraîchage, Gazette…" autocomplete="off" />
+				<button class="bouton" type="submit">Rechercher</button>
+			</form>
+		</div>
+	</section>
+	<section class="etroit section page-recherche">
+		<p class="statut" aria-live="polite"></p>
+		<ol class="resultats" data-index={href('/recherche-index.json')}></ol>
+	</section>
+</Layout>
+
+<script>
+	type Doc = { type: string; titre: string; url: string; info: string; resume: string; texte: string };
+
+	const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+	const champ = document.getElementById('recherche-q') as HTMLInputElement;
+	const liste = document.querySelector<HTMLOListElement>('.resultats')!;
+	const statut = document.querySelector<HTMLParagraphElement>('.statut')!;
+	let index: (Doc & { _t: string; _r: string; _x: string })[] | null = null;
+
+	async function charger() {
+		if (index) return index;
+		const docs: Doc[] = await (await fetch(liste.dataset.index!)).json();
+		index = docs.map((d) => ({ ...d, _t: norm(d.titre), _r: norm(d.resume + ' ' + d.info), _x: norm(d.texte) }));
+		return index;
+	}
+
+	/** Extrait du texte autour du premier mot trouvé. */
+	function extrait(d: Doc, mots: string[]) {
+		if (d.resume) return d.resume;
+		const t = norm(d.texte);
+		const positions = mots.map((m) => t.indexOf(m)).filter((n) => n >= 0);
+		const i = positions.length ? Math.max(0, Math.min(...positions) - 60) : 0; // mot trouvé seulement dans le titre
+		return (i > 0 ? '…' : '') + d.texte.slice(i, i + 200).trim() + (d.texte.length > i + 200 ? '…' : '');
+	}
+
+	async function chercher(q: string) {
+		const mots = norm(q).split(/\s+/).filter((m) => m.length > 1);
+		liste.replaceChildren();
+		if (!mots.length) {
+			statut.textContent = '';
+			return;
+		}
+		const docs = await charger();
+		const trouves = docs
+			.map((d) => {
+				let score = 0;
+				for (const m of mots) {
+					const s = (d._t.includes(m) ? 10 : 0) + (d._r.includes(m) ? 4 : 0) + (d._x.includes(m) ? 1 : 0);
+					if (!s) return null; // tous les mots doivent être présents
+					score += s;
+				}
+				return { d, score };
+			})
+			.filter((r): r is { d: (typeof docs)[number]; score: number } => r !== null)
+			.sort((a, b) => b.score - a.score);
+
+		statut.textContent = trouves.length
+			? `${trouves.length} résultat${trouves.length > 1 ? 's' : ''} pour « ${q} »`
+			: `Aucun résultat pour « ${q} ». Essayez un autre mot.`;
+
+		for (const { d } of trouves) {
+			const li = document.createElement('li');
+			li.className = 'resultat';
+			const type = document.createElement('span');
+			type.className = 'type';
+			type.textContent = d.type + (d.info ? ' · ' + d.info : '');
+			const h = document.createElement('h2');
+			const a = document.createElement('a');
+			a.href = d.url;
+			a.textContent = d.titre;
+			h.append(a);
+			const p = document.createElement('p');
+			p.textContent = extrait(d, mots);
+			li.append(type, h, p);
+			liste.append(li);
+		}
+	}
+
+	const q = new URLSearchParams(location.search).get('q') ?? '';
+	champ.value = q;
+	chercher(q);
+	if (!q) champ.focus();
+
+	// Résultats au fil de la frappe, l'adresse reste partageable
+	let minuterie: number | undefined;
+	champ.addEventListener('input', () => {
+		clearTimeout(minuterie);
+		minuterie = window.setTimeout(() => {
+			const url = new URL(location.href);
+			if (champ.value) url.searchParams.set('q', champ.value);
+			else url.searchParams.delete('q');
+			history.replaceState(null, '', url);
+			chercher(champ.value);
+		}, 200);
+	});
+</script>
+
+<style is:global>
+	.entete-page.page-recherche { background: var(--vert-clair); padding-block: clamp(2rem, 5vw, 3.5rem); }
+	.entete-page.page-recherche h1 { margin-bottom: 1.25rem; }
+	.formulaire { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+	.formulaire input { flex: 1 1 260px; font: inherit; padding: 0.7rem 1rem; border: 2px solid #cfdccd; border-radius: 999px; background: #fff; }
+	.formulaire input:focus { outline: none; border-color: var(--vert); }
+	.formulaire .bouton { border: 0; cursor: pointer; }
+	.page-recherche .statut { font-weight: 600; color: var(--vert-fonce); }
+	.resultats { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
+	.resultat { border-bottom: 1px solid #e3e9e2; padding-bottom: 1.25rem; }
+	.resultat .type { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7573; }
+	.resultat h2 { font-size: 1.35rem; text-transform: none; margin: 0.2rem 0 0.4rem; }
+	.resultat h2 a { color: var(--ardoise); text-decoration: none; }
+	.resultat h2 a:hover { color: var(--vert-fonce); }
+	.resultat p { margin: 0; }
+</style>

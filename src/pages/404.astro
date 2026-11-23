@@ -1,0 +1,11 @@
+---
+import { href } from '../lib/site';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout titre="Page introuvable">
+	<div class="etroit section">
+		<h1>Page introuvable</h1>
+		<p>Cette page n'existe pas ou a été déplacée. <a href={href('/')}>Retour à l'accueil</a>.</p>
+	</div>
+</Layout>

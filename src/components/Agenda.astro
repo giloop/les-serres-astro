@@ -1,0 +1,48 @@
+---
+import { getEvenements, dateEvenement, horaires, jour, moisAnnee, evenementUrl, href } from '../lib/site';
+
+interface Props {
+	nombre?: number;
+	passes?: boolean;
+}
+const { nombre = 50, passes = false } = Astro.props;
+const evenements = await getEvenements({ nombre, passes });
+---
+
+{
+	evenements.length === 0 ? (
+		<p><em>Aucun rendez-vous programmé pour le moment.</em></p>
+	) : (
+		<ul class="agenda">
+			{evenements.map((e) => (
+				<li class="evt">
+					<div class="evt__date">
+						<span class="evt__jour">{jour(e.data.debut)}</span>
+						<span class="evt__mois">{moisAnnee(e.data.debut)}</span>
+						{horaires(e.data.debut, e.data.fin) && <span class="evt__heure">{horaires(e.data.debut, e.data.fin)}</span>}
+					</div>
+					<div>
+						<h3 class="evt__titre"><a href={href(evenementUrl(e))}>{e.data.titre}</a></h3>
+						<p class="evt__meta">
+							{dateEvenement(e.data.debut, e.data.fin)}
+							{e.data.lieu && <><br />{e.data.lieu}</>}
+						</p>
+					</div>
+				</li>
+			))}
+		</ul>
+	)
+}
+
+<style>
+	.agenda { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+	.evt { display: flex; gap: 1rem; background: #fff; border-radius: var(--rayon); padding: 1rem; box-shadow: 0 4px 18px rgba(55, 65, 64, 0.09); align-items: flex-start; }
+	.evt__date { flex: 0 0 84px; text-align: center; background: var(--vert-fond); color: #fff; border-radius: 10px; padding: 0.5rem 0.25rem; font-family: var(--titres); line-height: 1.1; text-transform: uppercase; }
+	.evt__jour { display: block; font-size: 2rem; font-weight: 500; }
+	.evt__mois { display: block; font-size: 0.85rem; letter-spacing: 0.05em; }
+	.evt__heure { display: block; margin-top: 0.35rem; padding-top: 0.35rem; border-top: 1px solid rgba(255, 255, 255, 0.45); font-size: 0.75rem; letter-spacing: 0.02em; text-transform: none; }
+	.evt__titre { margin: 0 0 0.25rem; font-size: 1.15rem; }
+	.evt__titre a { color: var(--ardoise); text-decoration: none; }
+	.evt__titre a:hover { color: var(--vert-fonce); }
+	.evt__meta { font-size: 0.95rem; color: #5b6563; margin: 0; }
+</style>

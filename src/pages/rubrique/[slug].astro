@@ -1,0 +1,28 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Carte from '../../components/Carte.astro';
+import { getSite, getArticles, articleUrl, dateArticle, href } from '../../lib/site';
+
+export async function getStaticPaths() {
+	const site = await getSite();
+	return site.rubriques.map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props;
+const articles = await getArticles(r.slug);
+---
+
+<Layout titre={r.nom} description={r.description}>
+	<header class="en-tete-page">
+		<div class="etroit">
+			<p class="fil"><a href={href('/ressources/')}>Ressources</a></p>
+			<h1>{r.nom}</h1>
+			<p>{r.description}</p>
+		</div>
+	</header>
+	<div class="conteneur section">
+		{articles.length === 0 && <p>Aucun article dans cette rubrique pour l'instant.</p>}
+		<div class="grille">
+			{articles.map((a) => <Carte titre={a.data.titre} texte={a.data.resume} image={a.data.image} url={articleUrl(a)} date={dateArticle(a.data.date)} plus="Lire la suite →" />)}
+		</div>
+	</div>
+</Layout>

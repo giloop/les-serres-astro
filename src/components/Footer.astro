@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import { href } from '../lib/site';
+import type { Site } from '../lib/site';
+const { site } = Astro.props as { site: Site };
+---
+
+<footer class="pied">
+	<div class="conteneur colonnes">
+		<div class="col-logo">
+			<div class="logos-duo">
+				<a href={href('/')}><Image src={site.logo} alt={`${site.nom} – accueil`} height={72} densities={[1, 2]} quality={70} /></a>
+				<a href="https://www.bvbr.org/"><Image src={site.logo_bvbr} alt="Bien Vivre en Bretagne Romantique" height={72} densities={[1, 2]} quality={70} /></a>
+			</div>
+			<p class="petit">Le tiers-lieu agriculturel Les Serres est animé par l'association BVBR et la SCIC Les Serres.</p>
+		</div>
+		<div>
+			<h3>Adresse</h3>
+			<p>{site.adresse.map((l, i) => <>{l}{i < site.adresse.length - 1 && <br />}</>)}</p>
+		</div>
+		<div>
+			<h3>Contact</h3>
+			<p>
+				<a href={href(`mailto:${site.email}`)}>{site.email}</a><br />
+				<a href={href(site.facebook)}>Facebook</a> · <a href={href(site.instagram)}>Instagram</a><br />
+				<a href={href('/participer/')}>S'abonner à la Gazette</a>
+			</p>
+		</div>
+		<div class="col-partenaires">
+			<h3>Partenaires</h3>
+			<Image class="logos" src={site.logos_partenaires} alt={'Logos des partenaires : ' + site.partenaires_financiers.join(', ')} widths={[300, 400, 600, 800]} quality={70} sizes="(max-width: 560px) 100vw, 300px" />
+			<p class="petit">Avec {site.partenaires_operationnels.join(', ')}.</p>
+		</div>
+	</div>
+	<div class="conteneur bas">
+		<p>© {new Date().getFullYear()} Les Serres — Bien Vivre en Bretagne Romantique</p>
+		<p><a href={href('/mentions-legales/')}>Mentions légales</a> · <a href={href('/infos-pratiques/')}>Contact</a></p>
+	</div>
+</footer>
+
+<style>
+	.pied { background: var(--ardoise); color: #fff; padding-top: var(--section); padding-bottom: 1.5rem; }
+	.pied a { color: #fff; text-decoration: none; }
+	.pied a:hover { color: #b9e3b6; text-decoration: underline; }
+	.pied h3 { color: #fff; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0; }
+	.colonnes { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.4fr; gap: clamp(1.5rem, 4vw, 3rem); }
+	.logos-duo { display: flex; align-items: center; justify-content: space-around; gap: 0.75rem; background: #fff; border-radius: 10px; padding: 0.5rem 0.75rem; margin-bottom: 1rem; max-width: 280px; }
+	.logos-duo a { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
+	.logos-duo img { width: auto; height: auto; max-width: 100%; max-height: 72px; }
+	.logos { background: #fff; border-radius: 10px; padding: 0.5rem; margin-bottom: 0.8rem; }
+	.petit { font-size: 0.95rem; }
+	.bas { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.15); margin-top: 3rem; padding-top: 1.25rem; font-size: 0.9rem; }
+	.bas p { margin: 0; }
+	@media (max-width: 900px) { .colonnes { grid-template-columns: 1fr 1fr; } }
+	@media (max-width: 560px) { .colonnes { grid-template-columns: 1fr; } }
+</style>

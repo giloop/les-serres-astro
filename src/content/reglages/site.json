@@ -1,0 +1,86 @@
+{
+  "nom": "Les Serres",
+  "titre_entete": "Les Serres, un tiers-lieu agriculturel à Québriac",
+  "sous_titre": "Tiers-lieu agriculturel en Bretagne romantique",
+  "adresse": [
+    "Tiers-lieu Les Serres",
+    "2B, Launay",
+    "35190 Québriac"
+  ],
+  "email": "contact@bvbr.org",
+  "facebook": "https://www.facebook.com/groups/bretagne.romantique",
+  "instagram": "https://www.instagram.com/bvbr",
+  "logo": "/src/assets/images/logo-les-serres.png",
+  "logo_bvbr": "/src/assets/images/logo-bvbr.png",
+  "logo_footer": "/src/assets/images/logo-bvbr-blanc.png",
+  "logos_partenaires": "/src/assets/images/logos-partenaires.png",
+  "partenaires_operationnels": [
+    "Les Restos du Cœur",
+    "Les Éclaireuses et Éclaireurs de France",
+    "Association La Bretèche",
+    "CPSA de Combourg",
+    "Familles Rurales"
+  ],
+  "partenaires_financiers": [
+    "Région Bretagne",
+    "Département d'Ille-et-Vilaine",
+    "ADEME",
+    "DRAAF",
+    "Fondation du Crédit Agricole",
+    "FDVA",
+    "Communauté de communes Bretagne Romantique"
+  ],
+  "menu": [
+    {
+      "label": "Le lieu",
+      "url": "/le-lieu/"
+    },
+    {
+      "label": "Activités & projets",
+      "url": "/activites/"
+    },
+    {
+      "label": "Agenda",
+      "url": "/agenda/"
+    },
+    {
+      "label": "Participer",
+      "url": "/participer/"
+    },
+    {
+      "label": "Ressources",
+      "url": "/ressources/"
+    },
+    {
+      "label": "Infos pratiques",
+      "url": "/infos-pratiques/"
+    }
+  ],
+  "rubriques": [
+    {
+      "slug": "vie-du-lieu",
+      "nom": "Vie du lieu",
+      "description": "Actualités et retours sur la vie des Serres."
+    },
+    {
+      "slug": "gazette",
+      "nom": "La Gazette",
+      "description": "La lettre d'information de BVBR et des Serres."
+    },
+    {
+      "slug": "producteurs-locaux",
+      "nom": "Producteurs locaux",
+      "description": "Portraits de producteurs et créateurs de Bretagne romantique."
+    },
+    {
+      "slug": "recettes",
+      "nom": "Recettes",
+      "description": "Cuisiner local et de saison."
+    },
+    {
+      "slug": "articles-de-fond",
+      "nom": "Articles de fond",
+      "description": "Initiatives, territoire, alimentation, environnement."
+    }
+  ]
+}

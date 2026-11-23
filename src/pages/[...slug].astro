@@ -1,0 +1,88 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Carte from '../components/Carte.astro';
+import { pageUrl, getArticles, getSite, articleUrl, dateArticle, href } from '../lib/site';
+
+export async function getStaticPaths() {
+	const pages = await getCollection('pages', (p) => p.id !== 'agenda');
+	return pages.map((page) => ({ params: { slug: pageUrl(page).replace(/^\/|\/$/g, '') }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+const site = await getSite();
+
+// Sections spécifiques
+let enfants: any[] = [];
+let actus: any[] = [];
+let ressources: any[] = [];
+let annees: [string, number][] = [];
+if (page.id === 'activites') {
+	enfants = (await getCollection('pages', (p) => p.data.parent === 'activites')).sort((a, b) => a.data.ordre - b.data.ordre);
+	actus = (await getArticles('vie-du-lieu')).slice(0, 6);
+}
+if (page.id === 'ressources') {
+	ressources = (await getArticles()).filter((a) => a.data.rubrique !== 'vie-du-lieu').slice(0, 6);
+	const counts = new Map<string, number>();
+	for (const a of await getArticles()) counts.set(String(a.data.date.getFullYear()), (counts.get(String(a.data.date.getFullYear())) ?? 0) + 1);
+	annees = [...counts.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+}
+const parent = page.data.parent ? (await getCollection('pages', (p) => p.id === page.data.parent))[0] : undefined;
+---
+
+<Layout titre={page.data.titre} description={page.data.resume}>
+	<header class="en-tete-page">
+		<div class="etroit">
+			{parent && <p class="fil"><a href={href(pageUrl(parent))}>{parent.data.titre}</a></p>}
+			<h1>{page.data.titre}</h1>
+			{page.data.resume && <p>{page.data.resume}</p>}
+		</div>
+	</header>
+
+	<div class="etroit section prose">
+		{page.data.image && <Picture formats={['avif', 'webp']} class="image-une" src={page.data.image} alt="" widths={[480, 720, 960, 1280]} quality={55} sizes="(max-width: 800px) 100vw, 760px" loading="eager" />}
+		<Content />
+	</div>
+
+	{
+		page.id === 'activites' && (
+			<>
+				<div class="conteneur" style="margin-top:-2rem">
+					<div class="grille">
+						{enfants.map((p) => <Carte titre={p.data.titre} texte={p.data.resume} image={p.data.image} url={pageUrl(p)} />)}
+					</div>
+				</div>
+				<section class="conteneur section">
+					<h2 class="titre-section">Vie du lieu</h2>
+					<div class="grille">
+						{actus.map((a) => <Carte titre={a.data.titre} texte={a.data.resume} image={a.data.image} url={articleUrl(a)} date={dateArticle(a.data.date)} plus="Lire la suite →" />)}
+					</div>
+					<p class="centre" style="margin-top:2rem"><a class="bouton" href={href('/rubrique/vie-du-lieu/')}>Toutes les actualités</a></p>
+				</section>
+			</>
+		)
+	}
+
+	{
+		page.id === 'ressources' && (
+			<div class="conteneur" style="margin-top:-2rem;padding-bottom:var(--section)">
+				<div class="grille g4">
+					{site.rubriques.filter((r) => r.slug !== 'vie-du-lieu').map((r) => (
+						<Carte titre={r.nom} texte={r.description} url={`/rubrique/${r.slug}/`} plus={false} liseret />
+					))}
+				</div>
+				<h2 style="margin-top:var(--section)">Derniers articles</h2>
+				<div class="grille">
+					{ressources.map((a) => <Carte titre={a.data.titre} texte={a.data.resume} image={a.data.image} url={articleUrl(a)} date={dateArticle(a.data.date)} plus="Lire la suite →" />)}
+				</div>
+				<h2>Archives</h2>
+				<p>Tous les articles publiés depuis 2020, classés par année.</p>
+				<ul>
+					{annees.map(([annee, n]) => <li><a href={href(`/archives/${annee}/`)}>{annee}</a> ({n})</li>)}
+				</ul>
+			</div>
+		)
+	}
+</Layout>

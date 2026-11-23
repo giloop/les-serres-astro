@@ -1,0 +1,95 @@
+/* Charte BVBR : vert #4eb149, Oswald (titres) + Dosis (texte), ardoise #374140 */
+:root {
+	--vert: #4eb149;
+	--vert-fonce: #21801c;
+	/* Fonds avec texte blanc : contraste 4,7:1 (le vert charte #4eb149 n'atteint que 2,7:1) */
+	--vert-fond: #2d8529;
+	--vert-clair: #eaf5e8;
+	--creme: #f7f5ef;
+	--texte: #3d3d3d;
+	--ardoise: #374140;
+	--blanc: #fff;
+	--titres: 'Oswald Variable', Oswald, 'Arial Narrow', sans-serif;
+	--corps: 'Dosis Variable', Dosis, 'Trebuchet MS', sans-serif;
+	--contenu: 760px;
+	--large: 1200px;
+	--gouttiere: clamp(1rem, 4vw, 2rem);
+	--section: clamp(3rem, 7vw, 5rem);
+	--rayon: 14px;
+	--ombre: 0 6px 24px rgba(55, 65, 64, 0.1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+	margin: 0; font-family: var(--corps); font-weight: 500; font-size: 1.125rem; line-height: 1.65;
+	color: var(--texte); background: var(--blanc); -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+picture { display: block; }
+a { color: var(--vert-fonce); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { color: var(--vert); }
+h1, h2, h3, h4 { font-family: var(--titres); font-weight: 500; line-height: 1.2; color: var(--ardoise); margin: 1.6em 0 0.6em; }
+h1 { font-size: clamp(2.4rem, 5vw, 3.75rem); margin-top: 0; }
+h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); text-transform: uppercase; letter-spacing: 0.02em; }
+h3 { font-size: clamp(1.3rem, 2vw, 1.6rem); }
+p { margin: 0 0 1.1em; }
+
+.conteneur { max-width: calc(var(--large) + 2 * var(--gouttiere)); margin-inline: auto; padding-inline: var(--gouttiere); }
+.etroit { max-width: calc(var(--contenu) + 2 * var(--gouttiere)); margin-inline: auto; padding-inline: var(--gouttiere); }
+.section { padding-block: var(--section); }
+.fond-creme { background: var(--creme); }
+.fond-vert-clair { background: var(--vert-clair); }
+
+.titre-section { position: relative; text-align: center; padding-bottom: 0.6rem; margin: 0 0 2.5rem; }
+.titre-section::after { content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 64px; height: 4px; border-radius: 2px; background: var(--vert); }
+.titre-section.gauche { text-align: left; }
+.titre-section.gauche::after { left: 0; transform: none; }
+
+.bouton {
+	display: inline-block; background: var(--vert-fond); color: #fff; border: 2px solid var(--vert-fond); border-radius: 999px 999px 999px 0px;
+	padding: 0.6em 1.6em; font-family: var(--titres); text-transform: uppercase; letter-spacing: 0.04em; font-size: 1rem; text-decoration: none;
+}
+.bouton:hover { background: var(--vert-fonce); border-color: var(--vert-fonce); color: #fff; }
+.bouton.contour { background: transparent; border-color: #fff; color: #fff; }
+.bouton.contour:hover { background: #fff; color: var(--vert-fonce); }
+.boutons { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.centre { text-align: center; }
+.plus { font-family: var(--titres); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.95rem; text-decoration: none; }
+
+/* Grilles et cartes */
+.grille { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.grille.g4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.carte { position: relative; background: #fff; border-radius: var(--rayon); border-bottom-left-radius: 0px; overflow: hidden; box-shadow: var(--ombre); display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s; }
+.carte:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(55, 65, 64, 0.16); }
+.carte img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+.carte__corps { padding: 1.1rem 1.25rem 1.4rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
+.carte__corps > * { margin: 0; }
+.carte__corps .plus { margin-top: auto; }
+.carte h3 { font-size: 1.3rem; }
+.carte h3 a { color: inherit; text-decoration: none; }
+/* Toute la carte est cliquable via le lien du titre (un seul lien nommé, accessible) */
+.carte h3 a::after { content: ''; position: absolute; inset: 0; }
+.carte .plus { position: relative; z-index: 1; }
+.carte:has(h3 a:focus-visible) { outline: 3px solid var(--vert); outline-offset: 3px; }
+.carte h3 a:focus-visible { outline: none; }
+.carte h3 a:hover { color: var(--vert-fonce); }
+.carte time { font-size: 0.95rem; font-weight: 600; color: var(--vert-fonce); }
+.carte.liseret { border-top: 4px solid var(--vert); }
+
+/* Contenu rédactionnel */
+.prose img { border-radius: 10px; border-bottom-left-radius: 0px; margin-block: 1.5rem; }
+.prose ul { padding-left: 1.2rem; }
+.prose li { margin-bottom: 0.3rem; }
+.prose a[href^='#a-definir'], a[href^='#a-definir'] { outline: 2px dashed #e0a100; outline-offset: 3px; }
+.en-tete-page { background: var(--vert-clair); padding-block: clamp(2rem, 4vw, 3rem); }
+.en-tete-page p { font-size: 1.25rem; margin: 0; }
+.fil { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+/* Image à la une affichée entière, dans ses proportions d'origine : les affiches
+   verticales sont limitées en hauteur et centrées, sans aucun recadrage. */
+.image-une { border-radius: var(--rayon); border-bottom-left-radius: 0px; display: block; width: auto; height: auto; max-width: 100%; max-height: 75vh; margin: 0 auto 2rem; }
+.a-completer { color: #a15c00; }
+
+/* Texte lu par les lecteurs d'écran mais masqué à l'écran */
+.visuellement-cache { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

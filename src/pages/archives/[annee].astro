@@ -1,0 +1,27 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Carte from '../../components/Carte.astro';
+import { getArticles, articleUrl, dateArticle, href } from '../../lib/site';
+
+export async function getStaticPaths() {
+	const all = await getArticles();
+	const annees = [...new Set(all.map((a) => String(a.data.date.getFullYear())))];
+	return annees.map((annee) => ({ params: { annee }, props: { articles: all.filter((a) => String(a.data.date.getFullYear()) === annee) } }));
+}
+const { annee } = Astro.params;
+const { articles } = Astro.props;
+---
+
+<Layout titre={`Archives ${annee}`}>
+	<header class="en-tete-page">
+		<div class="etroit">
+			<p class="fil"><a href={href('/ressources/')}>Ressources</a></p>
+			<h1>Archives {annee}</h1>
+		</div>
+	</header>
+	<div class="conteneur section">
+		<div class="grille">
+			{articles.map((a: any) => <Carte titre={a.data.titre} texte={a.data.resume} image={a.data.image} url={articleUrl(a)} date={dateArticle(a.data.date)} plus="Lire la suite →" />)}
+		</div>
+	</div>
+</Layout>

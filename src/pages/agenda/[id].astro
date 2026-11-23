@@ -1,0 +1,31 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { dateEvenement, href } from '../../lib/site';
+
+export async function getStaticPaths() {
+	return (await getCollection('evenements')).map((e) => ({ params: { id: e.id }, props: { e } }));
+}
+const { e } = Astro.props;
+const { Content } = await render(e);
+---
+
+<Layout titre={e.data.titre}>
+	<article class="etroit section prose">
+		<p class="fil"><a href={href('/agenda/')}>← Agenda</a></p>
+		<h1>{e.data.titre}</h1>
+		<div class="infos-evt">
+			<p><strong>Quand :</strong> {dateEvenement(e.data.debut, e.data.fin)}</p>
+			{e.data.lieu && <p><strong>Où :</strong> {e.data.lieu}</p>}
+			{e.data.lien && <p><a class="plus" href={href(e.data.lien)}>S'inscrire →</a></p>}
+		</div>
+		{e.data.image && <Picture formats={['avif', 'webp']} class="image-une" src={e.data.image} alt="" widths={[480, 720, 960, 1280]} quality={55} sizes="(max-width: 800px) 100vw, 760px" loading="eager" />}
+		<Content />
+	</article>
+</Layout>
+
+<style>
+	.infos-evt { background: var(--vert-clair); border-left: 4px solid var(--vert); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 2rem; }
+	.infos-evt p { margin: 0.2rem 0; }
+</style>

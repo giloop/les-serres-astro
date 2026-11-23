@@ -1,0 +1,101 @@
+{
+  "hero": {
+    "titre": "Les Serres, un tiers-lieu agriculturel à Québriac",
+    "accroche": "Cultiver, apprendre, se retrouver : au cœur de la Bretagne romantique, un lieu ouvert à toutes et tous, conçu par et pour les habitants.",
+    "image": "/src/assets/images/hero-equipe.jpg",
+    "boutons": [
+      {
+        "label": "Découvrir le lieu",
+        "url": "/le-lieu/"
+      },
+      {
+        "label": "Voir l'agenda",
+        "url": "#agenda"
+      }
+    ]
+  },
+  "cartes_titre": "Ce qui pousse aux Serres",
+  "cartes": [
+    {
+      "titre": "Maraîchage solidaire et participatif",
+      "texte": "Plus de 600 m² de serres cultivés avec des bénévoles au profit des Restos du Cœur. Venez mettre les mains dans la terre !",
+      "image": "/src/assets/images/carte-maraichage.jpeg",
+      "url": "/activites/maraichage-solidaire/"
+    },
+    {
+      "titre": "Les jardins partagés",
+      "texte": "14 parcelles sous serre pour cultiver ses légumes toute l'année, échanger ses astuces et papoter entre « jardipotes ».",
+      "image": "/src/assets/images/carte-jardins.jpg",
+      "url": "/activites/jardins-partages/"
+    },
+    {
+      "titre": "Événementiel",
+      "texte": "Guinguettes, concerts, marchés, Grand Déballage… des temps festifs pour se retrouver autour de produits locaux.",
+      "image": "/src/assets/images/carte-evenementiel.png",
+      "url": "/activites/evenementiel/"
+    },
+    {
+      "titre": "Ateliers & initiatives",
+      "texte": "Les « Mercredis aux Serres », ateliers cuisine, biodiversité, création… pour apprendre et faire ensemble toute l'année.",
+      "image": "/src/assets/images/carte-ateliers.jpg",
+      "url": "/activites/ateliers-initiatives/"
+    }
+  ],
+  "bandes": [
+    {
+      "titre": "La Grande Traversée de la Bretagne Romantique",
+      "texte": "Un itinéraire de randonnée pour relier les milieux naturels du territoire, ordinaires et remarquables, et apprendre à regarder autrement les paysages que l'on côtoie au quotidien. La boucle est désormais bouclée !",
+      "image": "/src/assets/images/bande-gtbr.jpg",
+      "lien": {
+        "label": "Découvrir la GTBR",
+        "url": "/activites/gtbr/"
+      }
+    },
+    {
+      "titre": "Des espaces à louer",
+      "texte": "Espaces privatisés ou mutualisés, intérieurs ou extérieurs : bureau, atelier, stockage, accueil du public ou location de la guinguette pour vos événements. Les Serres accueillent les projets qui partagent leurs valeurs.",
+      "image": "/src/assets/images/bande-espaces.png",
+      "lien": {
+        "label": "Voir les espaces",
+        "url": "/activites/espaces-locatifs/"
+      }
+    },
+    {
+      "titre": "Devenir bénévole",
+      "texte": "Quelques heures dans l'année ou un engagement régulier : chantiers participatifs, maraîchage, bar et cuisine de la guinguette, entretien du lieu… Il y en a pour tous les goûts et tous les emplois du temps.",
+      "image": "/src/assets/images/bande-benevole.jpeg",
+      "lien": {
+        "label": "Participer",
+        "url": "/participer/"
+      }
+    }
+  ],
+  "agenda_titre": "Prochains rendez-vous",
+  "infos_titre": "Infos pratiques",
+  "infos": [
+    {
+      "titre": "Nous trouver",
+      "texte": "Tiers-lieu Les Serres\n2B, Launay\n35190 Québriac",
+      "lien": {
+        "label": "Plan d'accès",
+        "url": "/infos-pratiques/"
+      }
+    },
+    {
+      "titre": "Devenir adhérent",
+      "texte": "Adhérer à l'association BVBR, c'est soutenir le projet et pouvoir participer aux activités en tant que bénévole (5 €, assurance comprise).",
+      "lien": {
+        "label": "J'adhère",
+        "url": "#a-definir-adhesion"
+      }
+    },
+    {
+      "titre": "Devenir coopérateur",
+      "texte": "La SCIC Les Serres gère le site. En prenant une part, vous devenez copropriétaire du projet et participez à ses décisions.",
+      "lien": {
+        "label": "Prendre une part de Serres",
+        "url": "#a-definir-cooperateur"
+      }
+    }
+  ]
+}

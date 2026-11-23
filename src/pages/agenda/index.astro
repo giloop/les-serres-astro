@@ -1,0 +1,23 @@
+---
+import { getEntry, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Agenda from '../../components/Agenda.astro';
+
+const page = (await getEntry('pages', 'agenda'))!;
+const { Content } = await render(page);
+---
+
+<Layout titre={page.data.titre} description={page.data.resume}>
+	<header class="en-tete-page">
+		<div class="etroit">
+			<h1>{page.data.titre}</h1>
+			{page.data.resume && <p>{page.data.resume}</p>}
+		</div>
+	</header>
+	<div class="etroit prose" style="padding-top:2.5rem"><Content /></div>
+	<div class="conteneur" style="padding-bottom:var(--section)">
+		<Agenda />
+		<h2>Rendez-vous passés</h2>
+		<Agenda passes nombre={6} />
+	</div>
+</Layout>

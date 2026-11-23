@@ -1,0 +1,193 @@
+# Configuration Sveltia CMS — site Les Serres
+# En local : ouvrir http://localhost:4321/admin/ puis « Travailler avec le dépôt local »
+# (navigateur Chromium : Chrome, Edge…) et sélectionner le dossier lesserres-astro.
+# En ligne : remplacer « repo » par le dépôt GitHub de l'association.
+
+backend:
+  name: github
+  repo: bvbr/les-serres-site # À DÉFINIR
+  branch: main
+  commit_messages:
+    create: "Création de {{collection}} « {{slug}} »"
+    update: "Mise à jour de {{collection}} « {{slug}} »"
+    delete: "Suppression de {{collection}} « {{slug}} »"
+    uploadMedia: "Ajout du média « {{path}} »"
+    deleteMedia: "Suppression du média « {{path}} »"
+
+site_url: http://localhost:4321
+display_url: http://localhost:4321
+
+# Images dans src/assets pour qu'Astro les optimise (composant Image).
+# Sveltia enregistre le chemin « /src/assets/images/photo.jpg » : image() l'accepte
+# dans le front-matter et les JSON ; dans le texte Markdown, il est converti par
+# scripts/images-src.mjs. Un seul dossier d'images pour tout le site.
+media_folder: src/assets/images
+public_folder: /src/assets/images
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  - name: articles
+    label: Articles
+    label_singular: Article
+    folder: src/content/articles
+    create: true
+    slug: "{{slug}}"
+    summary: "{{titre}} — {{date | date('DD/MM/YYYY')}}"
+    sortable_fields: [date, titre]
+    view_filters:
+      - { label: Vie du lieu, field: rubrique, pattern: vie-du-lieu }
+      - { label: Gazette, field: rubrique, pattern: gazette }
+      - { label: Producteurs locaux, field: rubrique, pattern: producteurs-locaux }
+      - { label: Recettes, field: rubrique, pattern: recettes }
+      - { label: Articles de fond, field: rubrique, pattern: articles-de-fond }
+    preview_path: "articles/{{slug}}/"
+    fields:
+      - { name: titre, label: Titre, widget: string }
+      - { name: date, label: Date de publication, widget: datetime, format: "YYYY-MM-DDTHH:mm:ss" }
+      - name: rubrique
+        label: Rubrique
+        widget: select
+        default: vie-du-lieu
+        options:
+          - { label: Vie du lieu, value: vie-du-lieu }
+          - { label: La Gazette, value: gazette }
+          - { label: Producteurs locaux, value: producteurs-locaux }
+          - { label: Recettes, value: recettes }
+          - { label: Articles de fond, value: articles-de-fond }
+      - { name: resume, label: Résumé, widget: text, required: false, hint: "Affiché sur les cartes (2-3 lignes)." }
+      - { name: image, label: Image à la une, widget: image, required: false }
+      - { name: brouillon, label: Brouillon (non publié), widget: boolean, default: false, required: false }
+      - { name: body, label: Contenu, widget: markdown }
+
+  - name: evenements
+    label: Agenda
+    label_singular: Événement
+    folder: src/content/evenements
+    create: true
+    slug: "{{slug}}-{{debut | date('YYYY-MM-DD')}}"
+    summary: "{{debut | date('DD/MM/YYYY HH:mm')}} — {{titre}}"
+    sortable_fields: [debut, titre]
+    fields:
+      - { name: titre, label: Titre, widget: string }
+      - { name: debut, label: Début, widget: datetime, format: "YYYY-MM-DDTHH:mm", picker_utc: false }
+      - { name: fin, label: Fin, widget: datetime, format: "YYYY-MM-DDTHH:mm", required: false }
+      - { name: lieu, label: Lieu, widget: string, default: "Tiers-lieu Les Serres, Launay, Québriac", required: false }
+      - { name: lien, label: "Lien d'inscription / billetterie", widget: string, required: false }
+      - { name: image, label: Image, widget: image, required: false }
+      - { name: body, label: Description, widget: markdown, required: false }
+
+  - name: pages
+    label: Pages
+    label_singular: Page
+    folder: src/content/pages
+    create: true
+    slug: "{{slug}}"
+    summary: "{{titre}}"
+    sortable_fields: [ordre, titre]
+    fields:
+      - { name: titre, label: Titre, widget: string }
+      - name: parent
+        label: Page parente
+        widget: select
+        required: false
+        options:
+          - { label: "Activités & projets", value: activites }
+      - { name: ordre, label: "Ordre d'affichage", widget: number, value_type: int, default: 0 }
+      - { name: resume, label: Chapeau, widget: text, required: false }
+      - { name: image, label: Image, widget: image, required: false }
+      - { name: body, label: Contenu, widget: markdown }
+
+  - name: reglages
+    label: Accueil et réglages
+    files:
+      - name: accueil
+        label: Page d'accueil
+        file: src/content/reglages/accueil.json
+        fields:
+          - name: hero
+            label: Bandeau
+            widget: object
+            fields:
+              - { name: titre, label: Titre, widget: string }
+              - { name: accroche, label: Accroche, widget: text }
+              - { name: image, label: Photo, widget: image }
+              - name: boutons
+                label: Boutons
+                widget: list
+                max: 2
+                fields:
+                  - { name: label, label: Texte, widget: string }
+                  - { name: url, label: Lien, widget: string }
+          - { name: cartes_titre, label: Titre des cartes, widget: string }
+          - name: cartes
+            label: Cartes activités
+            widget: list
+            summary: "{{titre}}"
+            fields:
+              - { name: titre, label: Titre, widget: string }
+              - { name: texte, label: Texte, widget: text }
+              - { name: image, label: Image, widget: image }
+              - { name: url, label: Lien, widget: string }
+          - name: bandes
+            label: Bandes pleine largeur
+            widget: list
+            summary: "{{titre}}"
+            fields:
+              - { name: titre, label: Titre, widget: string }
+              - { name: texte, label: Texte, widget: text }
+              - { name: image, label: Image, widget: image }
+              - name: lien
+                label: Bouton
+                widget: object
+                fields:
+                  - { name: label, label: Texte, widget: string }
+                  - { name: url, label: Lien, widget: string }
+          - { name: agenda_titre, label: Titre de l'agenda, widget: string }
+          - { name: infos_titre, label: Titre des infos pratiques, widget: string }
+          - name: infos
+            label: Infos pratiques
+            widget: list
+            summary: "{{titre}}"
+            fields:
+              - { name: titre, label: Titre, widget: string }
+              - { name: texte, label: Texte, widget: text }
+              - name: lien
+                label: Lien
+                widget: object
+                fields:
+                  - { name: label, label: Texte, widget: string }
+                  - { name: url, label: Lien, widget: string }
+      - name: site
+        label: Réglages du site
+        file: src/content/reglages/site.json
+        fields:
+          - { name: nom, label: Nom, widget: string }
+          - { name: sous_titre, label: Sous-titre, widget: string }
+          - { name: adresse, label: Adresse (une ligne par élément), widget: list }
+          - { name: email, label: E-mail de contact, widget: string }
+          - { name: facebook, label: Facebook, widget: string }
+          - { name: instagram, label: Instagram, widget: string }
+          - { name: titre_entete, label: Titre de l’en-tête, widget: string }
+          - { name: logo, label: Logo, widget: image }
+          - { name: logo_bvbr, label: Logo BVBR (en-tête et pied de page), widget: image }
+          - { name: logos_partenaires, label: Logos des partenaires, widget: image }
+          - { name: partenaires_operationnels, label: Partenaires opérationnels, widget: list }
+          - { name: partenaires_financiers, label: Partenaires financiers, widget: list }
+          - name: menu
+            label: Menu principal
+            widget: list
+            summary: "{{label}}"
+            fields:
+              - { name: label, label: Libellé, widget: string }
+              - { name: url, label: Lien, widget: string }
+          - name: rubriques
+            label: Rubriques
+            widget: list
+            summary: "{{nom}}"
+            fields:
+              - { name: slug, label: Identifiant, widget: string }
+              - { name: nom, label: Nom, widget: string }
+              - { name: description, label: Description, widget: text }
