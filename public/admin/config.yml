@@ -1,11 +1,13 @@
 # Configuration Sveltia CMS — site Les Serres
 # En local : ouvrir http://localhost:4321/admin/ puis « Travailler avec le dépôt local »
 # (navigateur Chromium : Chrome, Edge…) et sélectionner le dossier lesserres-astro.
-# En ligne : remplacer « repo » par le dépôt GitHub de l'association.
+# En ligne : https://gueulomaton.org/les-serres-beta/admin/ puis « Se connecter avec un
+# jeton » (jeton d’accès GitHub, voir README). Chaque enregistrement crée un commit
+# sur main, et GitHub Actions reconstruit et republie le site (.github/workflows/).
 
 backend:
   name: github
-  repo: bvbr/les-serres-site # À DÉFINIR
+  repo: giloop/les-serres-astro
   branch: main
   commit_messages:
     create: "Création de {{collection}} « {{slug}} »"
@@ -14,8 +16,8 @@ backend:
     uploadMedia: "Ajout du média « {{path}} »"
     deleteMedia: "Suppression du média « {{path}} »"
 
-site_url: http://localhost:4321
-display_url: http://localhost:4321
+site_url: https://gueulomaton.org/les-serres-beta/
+display_url: https://gueulomaton.org/les-serres-beta/
 
 # Images dans src/assets pour qu'Astro les optimise (composant Image).
 # Sveltia enregistre le chemin « /src/assets/images/photo.jpg » : image() l'accepte

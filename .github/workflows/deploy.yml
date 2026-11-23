@@ -1,0 +1,65 @@
+# Construit le site Astro et l'envoie chez l'hébergeur (PlanetHoster) par rsync sur SSH.
+# Déclenché à chaque commit sur main (dont ceux de Sveltia CMS), chaque nuit
+# (l'agenda dépend de la date du jour) et à la main depuis l'onglet Actions.
+#
+# À définir dans le dépôt GitHub > Settings > Secrets and variables > Actions :
+#   Secrets   : SSH_HOST, SSH_USER, SSH_KEY (clé privée dédiée au déploiement)
+#   Variables : BASE_PATH (ex. /les-serres-beta)
+#               DEPLOY_DIR (dossier distant, ex. public_html/les-serres-beta)
+#               SSH_PORT (facultatif, 22 par défaut ; 5022 chez PlanetHoster)
+name: Publication du site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 3 * * *' # 3 h UTC, chaque nuit
+  workflow_dispatch:
+
+# Plusieurs enregistrements rapprochés dans le CMS : seule la dernière publication compte.
+concurrency:
+  group: publication
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Construction
+        run: npx astro build --base "${{ vars.BASE_PATH }}"
+        env:
+          TZ: Europe/Paris
+
+      - name: Clé SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ vars.SSH_PORT || '22' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploiement
+          chmod 600 ~/.ssh/deploiement
+          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Envoi (rsync)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ vars.SSH_PORT || '22' }}
+          DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
+        # --delete-after : retire du serveur les fichiers qui n'existent plus dans le site,
+        # une fois l'envoi terminé (le site reste consultable pendant la copie).
+        run: |
+          test -n "$DEPLOY_DIR" || { echo "Variable DEPLOY_DIR manquante"; exit 1; }
+          rsync -rlptzv --delete-after \
+            -e "ssh -i ~/.ssh/deploiement -p $SSH_PORT" \
+            dist/ "$SSH_USER@$SSH_HOST:$DEPLOY_DIR/"

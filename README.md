@@ -1,43 +1,74 @@
-# Astro Starter Kit: Minimal
+# Les Serres : site Astro + Sveltia CMS
+
+Site du tiers-lieu Les Serres (association BVBR). Les contenus sont des fichiers Markdown et JSON dans `src/content/`, modifiables avec Sveltia CMS.
+
+## En local
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+- Site : http://localhost:4321/
+- CMS : http://localhost:4321/admin/index.html, puis « Travailler avec un dépôt local » (Chrome ou Edge) et choisir ce dossier.
 
-## 🚀 Project Structure
+## Publication automatique
 
-Inside of your Astro project, you'll see the following folders and files:
+Chaque commit sur `main`, qu'il vienne de Sveltia ou d'un `git push`, déclenche `.github/workflows/deploy.yml`. Ce workflow construit le site dans le sous-dossier `BASE_PATH` et l'envoie chez l'hébergeur (PlanetHoster) par **rsync sur SSH**. Il tourne aussi chaque nuit, pour que l'agenda passe les événements terminés dans « passés », et peut être lancé à la main depuis l'onglet **Actions**.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+Seuls les fichiers modifiés sont envoyés. Les fichiers qui n'existent plus dans le site sont supprimés du dossier distant : ce dossier doit donc contenir **uniquement** le site.
+
+### 1. Clé SSH de déploiement (une seule fois)
+
+Créer une paire de clés réservée à GitHub, sans phrase de passe :
+
+```powershell
+ssh-keygen -t ed25519 -N '""' -C "github-deploiement-les-serres" -f $HOME\.ssh\les-serres-deploiement
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+- La **clé publique** (`les-serres-deploiement.pub`) s'ajoute chez PlanetHoster, dans le panneau N0C, rubrique des clés SSH. On peut aussi l'ajouter à la main dans `~/.ssh/authorized_keys` sur le serveur.
+- La **clé privée** (`les-serres-deploiement`, sans extension) se colle en entier dans le secret `SSH_KEY`, y compris les lignes `-----BEGIN…` et `-----END…`. Ensuite, on peut la supprimer du PC.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+Tester la connexion depuis le PC (le port SSH de PlanetHoster est en général 5022) :
 
-Any static assets, like images, can be placed in the `public/` directory.
+```powershell
+ssh -i $HOME\.ssh\les-serres-deploiement -p 5022 utilisateur@serveur "pwd; which rsync"
+```
 
-## 🧞 Commands
+`pwd` affiche le dossier de départ, qui sert de base aux chemins relatifs de `DEPLOY_DIR`. `which rsync` doit afficher un chemin.
 
-All commands are run from the root of the project, from a terminal:
+### 2. Réglages GitHub (une seule fois)
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Dans le dépôt, menu **Settings > Secrets and variables > Actions** :
 
-## 👀 Want to learn more?
+| Onglet | Nom | Exemple |
+|---|---|---|
+| Secrets | `SSH_HOST` | nom du serveur donné par PlanetHoster |
+| Secrets | `SSH_USER` | identifiant SSH |
+| Secrets | `SSH_KEY` | clé privée de déploiement |
+| Variables | `SSH_PORT` | `5022` (22 si absent) |
+| Variables | `BASE_PATH` | `/les-serres-beta` (laisser vide si le site est à la racine) |
+| Variables | `DEPLOY_DIR` | dossier distant, par ex. `public_html/les-serres-beta` (relatif au dossier de départ) |
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+### 3. Se connecter au CMS en ligne
+
+Ouvrir https://gueulomaton.org/les-serres-beta/admin/ puis choisir **« Se connecter avec un jeton »** (*Sign In with Token*). Le jeton se crée sur GitHub :
+
+1. **Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token**.
+2. **Repository access** : *Only select repositories* > `les-serres-astro`.
+3. **Permissions** : *Contents* en **Read and write** (*Metadata* en lecture est ajouté automatiquement).
+4. Copier le jeton et le coller dans Sveltia. Il reste mémorisé dans ce navigateur.
+
+Chaque rédacteur a besoin d'un compte GitHub invité comme collaborateur du dépôt, et de son propre jeton. Pour un bouton « Se connecter avec GitHub » sans jeton, il faut installer le petit service d'authentification [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) (Cloudflare Workers, gratuit), puis ajouter `base_url` dans `backend` de `public/admin/config.yml`.
+
+### 4. Vérifier
+
+Modifier un texte dans le CMS et l'enregistrer. Un commit apparaît sur `main`, l'onglet **Actions** montre la publication en cours (environ 1 à 2 minutes), puis la modification est en ligne.
+
+## Construire à la main
+
+```sh
+npm run build -- --base /les-serres-beta
+```
+
+Envoyer ensuite le **contenu** de `dist/`, y compris les fichiers cachés `.htaccess`.
