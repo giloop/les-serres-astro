@@ -46,8 +46,14 @@ jobs:
           SSH_PORT: ${{ vars.SSH_PORT || '22' }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploiement
+          # tr : retire les retours chariot Windows éventuels du copier-coller
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploiement
           chmod 600 ~/.ssh/deploiement
+          # Vérifie que le secret est bien une clé privée lisible et affiche son empreinte,
+          # à comparer avec celle de la clé publique déclarée chez l'hébergeur.
+          ssh-keygen -y -P '' -f ~/.ssh/deploiement > /tmp/deploiement.pub \
+            || { echo "SSH_KEY n'est pas une clé privée valide sans phrase de passe"; exit 1; }
+          echo "Empreinte de la clé utilisée :"; ssh-keygen -lf /tmp/deploiement.pub
           ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
 
       - name: Envoi (rsync)
@@ -61,5 +67,5 @@ jobs:
         run: |
           test -n "$DEPLOY_DIR" || { echo "Variable DEPLOY_DIR manquante"; exit 1; }
           rsync -rlptzv --delete-after \
-            -e "ssh -i ~/.ssh/deploiement -p $SSH_PORT" \
+            -e "ssh -i ~/.ssh/deploiement -p $SSH_PORT -o IdentitiesOnly=yes -o BatchMode=yes" \
             dist/ "$SSH_USER@$SSH_HOST:$DEPLOY_DIR/"

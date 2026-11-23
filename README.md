@@ -20,10 +20,10 @@ Seuls les fichiers modifiés sont envoyés. Les fichiers qui n'existent plus dan
 
 ### 1. Clé SSH de déploiement (une seule fois)
 
-Créer une paire de clés réservée à GitHub, sans phrase de passe :
+Créer une paire de clés réservée à GitHub, **sans phrase de passe** : appuyer deux fois sur Entrée quand la commande la demande.
 
 ```powershell
-ssh-keygen -t ed25519 -N '""' -C "github-deploiement-les-serres" -f $HOME\.ssh\les-serres-deploiement
+ssh-keygen -t ed25519 -C "github-deploiement-les-serres" -f $HOME\.ssh\les-serres-deploiement
 ```
 
 - La **clé publique** (`les-serres-deploiement.pub`) s'ajoute chez PlanetHoster, dans le panneau N0C, rubrique des clés SSH. On peut aussi l'ajouter à la main dans `~/.ssh/authorized_keys` sur le serveur.
