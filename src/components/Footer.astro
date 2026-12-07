@@ -39,7 +39,12 @@ const { site } = Astro.props as { site: Site };
 </footer>
 
 <style>
-	.pied { background: var(--ardoise); color: #fff; padding-top: var(--section); padding-bottom: 1.5rem; }
+	/* Guirlande en haut du pied de page : sa hauteur est réservée, le contenu reste dessous */
+	.pied {
+		--guirlande: clamp(22px, 3vw, 32px);
+		background: var(--ardoise) url('../assets/images/les-serres-guirlande.svg') repeat-x center top / auto var(--guirlande);
+		color: #fff; padding-top: calc(var(--guirlande) + var(--section)); padding-bottom: 1.5rem;
+	}
 	.pied a { color: #fff; text-decoration: none; }
 	.pied a:hover { color: #b9e3b6; text-decoration: underline; }
 	.pied h3 { color: #fff; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0; }
